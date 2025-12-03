@@ -1,0 +1,129 @@
+Table users{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  email varchar(255) [not null, unique, note: "User's email address (login identifier)"]
+  first_name varchar(255) [not null]
+  last_name varchar(255) [not null]
+  password_hash varchar(255) [not null, note: "Hashed password"]
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table user_addresses{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [not null, ref: > users.id]
+  full_name varchar(255) [not null]
+  address_label varchar(255) [note: "Optional label (e.g. 'Home', 'Work')"]
+  address_line1 varchar(255) [not null]
+  address_line2 varchar(255)
+  city varchar(255) [not null]
+  state varchar(255) [not null]
+  postal_code varchar(255) [not null]
+  country varchar(255) [not null]
+  phone_number varchar(255) [not null]
+  is_default bool [default: false]
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table categories{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  name varchar(255) [not null]
+  slug varchar(255) [not null, unique]
+  parent_id uuid [ref: > categories.id, note: "Self-refferencing FK for subcategories"]
+  description text
+  img_url varchar(255) [not null]
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table products{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  category_id uuid [not null, ref: > categories.id]
+  title varchar(255) [not null]
+  slug varchar(255) [not null, unique]
+  description text
+  base_price decimal(10,2) [not null]
+  original_price decimal(10,2)
+  stock_quantity int [not null, default: 0]
+  specifications jsonb [note: "Key-value pairs for specs"]
+  is_featured bool [default: false]
+  is_active bool [default: false]
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table product_images{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  product_id uuid [not null, ref: > products.id]
+  img_url varchar(255) [not null]
+  alt_text varchar(255)
+  display_order int [default: 0]
+  is_primary bool [default: false]
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table product_variants{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  product_id uuid [not null, ref: > products.id]
+  varient_name varchar(255) [not null, note: "e.g. 'Color', 'Size'"]
+  varient_value varchar(255) [not null, note: "e.g. 'Black', 'Silver'"]
+  price_adjustment decimal(10,2) [default: 0.00]
+  stock_quantity int [default: 0]
+  img_url varchar(255) [not null]
+}
+
+Table carts{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [ref: - users.id]
+  session_id varchar(255)
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table cart_items{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  cart_id uuid [not null, ref: > carts.id]
+  product_id uuid [not null, ref: > products.id]
+  variant_id uuid [ref: > product_variants.id]
+  quanity int [not null, default: 1]
+  added_at timestamp [not null, default: `NOW()`] 
+}
+
+Table orders{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  user_id uuid [not null, ref: > users.id]
+  status varchar(255) [not null]
+  total_amount decimal(10, 2) [not null]
+  shipping_address_snapshot jsonb [not null]
+  payment_method varchar(255) [not null]
+  payment_status varchar(255) [not null, default: 'pending']
+  created_at timestamp [not null, default: `NOW()`]
+  updated_at timestamp [not null, default: `NOW()`]
+}
+
+Table order_items{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  order_id uuid [not null, ref: > orders.id]
+  product_id uuid [ref: > products.id]
+  product_snapshot jsonb [not null, note: "Full snapshot of product data"]
+  variant_snapshot jsonb [not null, note: "Full snapshot of selected variant"]
+  quantity int [not null]
+  price_at_purchase decimal(10, 2) [not null]
+  total_price decimal(10, 2) [not null]
+}
+
+Table reviews{
+  id uuid [pk, default: `uuid_generate_v4()`]
+  product_id uuid [not null, ref: > products.id]
+  user_id uuid [not null, ref: > users.id]
+  rating int [not null, note: "Check: rating >= 1 AND rating <= 5"]
+  comment text
+  is_verified_purchase bool [default: false]
+  created_at timestamp [not null, default: `NOW()`] 
+}
+
+
+
+
+
