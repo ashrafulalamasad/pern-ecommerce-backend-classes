@@ -8,6 +8,10 @@ This repository contains the class projects and exercises from the PERN Stack Ma
 - [class-3](./class-3) — JSON-file CRUD with Express
 - [class-4](./class-4) — Authentication & Prisma ([class-4.1](./class-4/class-4.1), [class-4.2](./class-4/class-4.2))
 - [class-5](./class-5) — Product & Category APIs with RBAC
+- [class-6](./class-6) — Product Variant & Image APIs
+- [class-7](./class-7) — Card & Order APIs
+- [class-8](./class-8) — Orders API & Checkout Flow
+- [final](./final) — All classes merged into final folder
 
 ## Key Learning Outcomes
 - Understand how Node.js and Express handle HTTP requests
